@@ -1,0 +1,55 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="GVV44Brdd7pEe5qwhha-">
+    <mxGraphModel dx="1414" dy="875" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="EAwRQLjFus0zTn1rz2tp-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontFamily=monospace;fontStyle=1;fontSize=18;" value="S" vertex="1">
+          <mxGeometry height="120" width="40" x="160" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontFamily=monospace;fontStyle=1;fontSize=18;" value="IB" vertex="1">
+          <mxGeometry height="120" width="80" x="200" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;fontFamily=monospace;fontStyle=1;fontSize=18;" value="DB" vertex="1">
+          <mxGeometry height="120" width="80" x="280" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;" value="&lt;b&gt;&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;Inodes&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="120" width="160" x="360" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;" value="&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Data&lt;/b&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="120" width="440" x="520" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-20" edge="1" parent="1" source="bcpGRFX4WDGyP7Trtbsy-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;" target="EAwRQLjFus0zTn1rz2tp-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-10" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Superblock&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;Holds file system data such as number of blocks and inodes&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="160" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-23" edge="1" parent="1" source="bcpGRFX4WDGyP7Trtbsy-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;" target="bcpGRFX4WDGyP7Trtbsy-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font face=&quot;monospace&quot;&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Inode Bitmap&lt;/b&gt;&lt;/span&gt;&lt;/font&gt;&lt;div&gt;&lt;font face=&quot;monospace&quot;&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;Keeps track of status of inode blocks&lt;/span&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="160" x="160" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-24" edge="1" parent="1" source="bcpGRFX4WDGyP7Trtbsy-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;" target="bcpGRFX4WDGyP7Trtbsy-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font face=&quot;monospace&quot;&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Data Bitmap&lt;/b&gt;&lt;/span&gt;&lt;/font&gt;&lt;div&gt;&lt;font face=&quot;monospace&quot;&gt;&lt;span style=&quot;font-size: 18px;&quot;&gt;Keeps track of status of data blocks&lt;/span&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="160" x="360" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-21" edge="1" parent="1" source="bcpGRFX4WDGyP7Trtbsy-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;" target="bcpGRFX4WDGyP7Trtbsy-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-16" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Inodes&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;Holds meta-data about individual files and directories&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="400" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-19" edge="1" parent="1" source="bcpGRFX4WDGyP7Trtbsy-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=2;" target="bcpGRFX4WDGyP7Trtbsy-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bcpGRFX4WDGyP7Trtbsy-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Data&lt;/b&gt;&lt;/font&gt;&lt;div&gt;&lt;font face=&quot;monospace&quot; style=&quot;font-size: 18px;&quot;&gt;Holds data corresponding to files and directories&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="200" x="640" y="320" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
