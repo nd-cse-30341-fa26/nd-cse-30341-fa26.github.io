@@ -1,0 +1,25 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="b1DlZ7aVdu9g_86aBlO9">
+    <mxGraphModel dx="1414" dy="875" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ijeZpxGW8U-ou4qqpAsw-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;fontFamily=monospace;" value="&lt;b&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;Superblock&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="ijeZpxGW8U-ou4qqpAsw-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=2;fontFamily=monospace;" value="&lt;b&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;Inode Bitmap&lt;/font&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="ijeZpxGW8U-ou4qqpAsw-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;fontFamily=monospace;" value="&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Data Bitmap&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="ijeZpxGW8U-ou4qqpAsw-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=2;fontFamily=monospace;" value="&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Inode Table&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="160" x="120" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="ijeZpxGW8U-ou4qqpAsw-18" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontFamily=monospace;" value="&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Data Blocks&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="200" width="160" x="120" y="280" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
