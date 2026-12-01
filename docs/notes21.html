@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Favicon -->
+<link rel="icon" type="image/png" sizes="32x32" href="static/ico/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="static/ico/favicon-16x16.png">
+<link rel="manifest" href="static/ico/site.webmanifest">
+<!-- Stylesheets -->
+<link rel="stylesheet" href="static/css/domer.css">
+<title>Notes 21: File Systems</title>
+</head>
+<body>
+<header>
+<a class="logo" href="notes21.html">
+    <h1>Notes 21: File Systems</h1>
+</a>
+<nav>
+    <ul>
+        <li><a href="index.html"><h4>Home</h4></a></li>
+        </ul>
+</nav></header>
+<main>
+<h2 id="logistics">Logistics<a class="headerlink" href="#logistics" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="project04.html">Project 04</a>: Overview today</li>
+</ul>
+<h2 id="review-raid">Review: <span class="gold">RAID</span><a class="headerlink" href="#review-raid" title="Permanent link">&para;</a></h2>
+<ul>
+<li>
+<p>Disks are <strong>slow</strong>, <strong>unreliable</strong>,  and <strong>limited in capacity</strong>.</p>
+</li>
+<li>
+<p>So combine them into <strong>arrays</strong>!</p>
+</li>
+</ul>
+<table class="bordered centered">
+<thead>
+  <th></th>
+  <th class="success-bg">Performance</th>
+  <th class="info-bg"">Capacity</th>
+  <th class="special-bg">Reliability</th>
+</thead>
+<tbody>
+<tr class="success-bg">
+  <td><b>RAID 0</b></td>
+  <td><b>+</b></td>
+  <td><b>+</b></td>
+  <td class="danger-bg"><b>-</b></td>
+</tr>
+<tr class="special-bg">
+  <td><b>RAID 1</b></td>
+  <td class="caution-bg"><b>~</b></td>
+  <td class="danger-bg"><b>-</b></td>
+  <td class="success-bg"><b>+</b></td>
+</tr>
+<tr class="info-bg">
+  <td><b>RAID 5</b></td>
+  <td class="caution-bg"><b>~</b></td>
+  <td class="caution-bg"><b>~</b></td>
+  <td class="caution-bg"><b>~</b></td>
+</tr>
+<tr class="caution-bg">
+  <td><b>RAID 10</b></td>
+  <td class="success-bg"><b>+</b></td>
+  <td class="danger-bg"><b>-</b></td>
+  <td class="success-bg"><b>+</b></td>
+</tr>
+</tbody>
+</table>
+
+<h3 id="raid-10-mirroring-striping">RAID: <span class="gold">10</span> (<i class="muted">Mirroring + Striping</i>)<a class="headerlink" href="#raid-10-mirroring-striping" title="Permanent link">&para;</a></h3>
+<div class="centered">
+
+<img src="static/img/slides20-raid-10.svg" class="transparent responsive">
+
+</div>
+
+<table class="bordered">
+<tbody>
+<tr class="success-bg">
+<td><b>Performance</b></td>
+<td>+ I/O in parallel</td>
+</tr>
+<tr class="info-bg">
+<td><b>Capacity</b></td>
+<td>- <code>50%</code></td>
+</tr>
+<tr class="special-bg">
+<td><b>Reliability</b></td>
+<td>+ Can now <strong class="danger">lose</strong> <code>half</code> of disks and still operate</td>
+</tr>
+</tbody>
+</table>
+
+<h3 id="raid-warnings">RAID: <span class="gold">Warnings</span><a class="headerlink" href="#raid-warnings" title="Permanent link">&para;</a></h3>
+<p>While <strong class="warning">RAID</strong> is a great way to build <strong
+class="success">faster</strong>, <strong class="info">bigger</strong>, and more
+<strong class="special">reliable storage systems</strong>, it doesn't address
+every problem:</p>
+<ul>
+<li>
+<p><strong class="warning">RAID</strong> recovery time is arduous.</p>
+</li>
+<li>
+<p><strong class="warning">RAID</strong> doesn't handle <strong
+  class="danger">disk corruption</strong> (<em>or even detects it</em>).</p>
+</li>
+<li>
+<p><strong class="warning">RAID</strong> is not a <strong class="success">backup
+  system</strong>.</p>
+</li>
+</ul>
+<h2 id="project-04-virtual-disk">Project 04: <span class="gold">Virtual Disk</span><a class="headerlink" href="#project-04-virtual-disk" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Need to <strong>format</strong> a <strong>disk</strong> before we can use it (ie. put a <strong>file
+system</strong> / <strong>data structure</strong> on device).</li>
+</ul>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Create virtual disk</span>
+$<span class="w"> </span>strace<span class="w"> </span>truncate<span class="w"> </span>-s<span class="w"> </span>1G<span class="w"> </span>disk
+
+<span class="c1"># Note: open flags (O_CREAT|O_RDRW), mode (0600)</span>
+<span class="c1"># Note: ftruncate fd, size</span>
+
+<span class="c1"># Format virtual disk</span>
+$<span class="w"> </span>mkfs.ext4<span class="w"> </span>disk
+</code></pre></div>
+
+<h2 id="file-system-overview">File System: <span class="gold">Overview</span><a class="headerlink" href="#file-system-overview" title="Permanent link">&para;</a></h2>
+<p>We need to use <strong class="primary">data structures</strong> to organize the data on
+<strong class="info">disk</strong>:</p>
+<div class="centered">
+
+<img src="static/img/slides21-file-system-overview.svg">
+
+</div>
+
+<ul>
+<li>
+<p>Divide <strong class="info">disk</strong> into fixed-sized <strong
+  class="warning">blocks</strong> (<em>usually <code>4KB</code></em>).</p>
+</li>
+<li>
+<p>Use portion of <strong class="info">disk</strong> to store <strong
+  class="caution">metadata</strong>.</p>
+</li>
+<li>
+<p>Use another portion to store <strong class="success">allocation</strong>
+  <strong class="danger">structures</strong>.</p>
+</li>
+<li>
+<p>Use final portion to store <strong class="info">filesystem
+  information</strong>.</p>
+</li>
+</ul>
+<h2 id="file-system-organization">File System: <span class="gold">Organization</span><a class="headerlink" href="#file-system-organization" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/slides21-file-system-organization.svg" class="transparent responsive">
+
+</div>
+
+<h3 id="project-04">Project 04<a class="headerlink" href="#project-04" title="Permanent link">&para;</a></h3>
+<div class="centered">
+
+<img src="static/img/project04-layout.svg" class="transparent responsive">
+
+</div>
+
+<div class="alert info-bg centered">
+<p><strong>SFS</strong> does not store <strong>allocation structures</strong> on <strong>disk</strong>!</p>
+</div>
+<h2 id="file-system-inodes">File System: <span class="gold">Inodes</span><a class="headerlink" href="#file-system-inodes" title="Permanent link">&para;</a></h2>
+<p>Every <strong class="info">file system object</strong> is represented by a
+<strong class="primary">data structure</strong> called an <strong
+class="success">inode</strong>.</p>
+<div class="centered">
+
+<img src="static/img/slides21-file-system-inode.svg" class="transparent responsive">
+
+</div>
+
+<div class="alert warning-bg">
+<ul>
+<li>
+<p>Since <strong>inode</strong> is fixed size and has <strong>pointers</strong> to <strong>data blocks</strong>,
+there is a <strong>max file size</strong>.</p>
+</li>
+<li>
+<p><strong>Read/write</strong> from <strong>direct pointers</strong> first, and then <strong>indirect pointers</strong>.</p>
+</li>
+</ul>
+</div>
+<h2 id="file-system-directories">File System: <span class="gold">Directories</span><a class="headerlink" href="#file-system-directories" title="Permanent link">&para;</a></h2>
+<p><strong class="info">Directories</strong> typically contain data in a certain
+format to describe their directory entries (<strong
+class="hljs-comment">dentries</strong>):</p>
+<table class="bordered">
+<thead>
+    <th class="special-bg">inumber</th>
+    <th class="special-bg">reclen</th>
+    <th class="special-bg">strlen</th>
+    <th class="special-bg">name</th>
+</thead>
+<tbody>
+<tr class="info-bg"><td>5</td><td>4</td><td>2</td><td>.</td></tr>
+<tr class="caution-bg"><td>2</td><td>4</td><td>3</td><td>..</td></tr>
+<tr class="info-bg"><td>12</td><td>4</td><td>4</td><td>foo</td></tr>
+<tr class="caution-bg"><td>13</td><td>4</td><td>4</td><td>bar</td></tr>
+<tr class="info-bg"><td>24</td><td>8</td><td>7</td><td>foobar</td></tr>
+</tbody>
+</table>
+
+<div class="alert info-bg centered">
+<p>Can use more sophisticated <strong>data structure</strong> such as <strong>hashed b-tree</strong>
+instead of <strong>array</strong>.</p>
+</div>
+<h2 id="file-system-contiguous-allocation">File System: <span class="gold">Contiguous Allocation</span><a class="headerlink" href="#file-system-contiguous-allocation" title="Permanent link">&para;</a></h2>
+<div class="flex-row">
+<div class="flex-col">
+<p>One way to organize data region is by using <strong class="comment">contiguous
+blocks</strong>:</p>
+<ul>
+<li>
+<p><strong class="warning">Extents</strong> describe start and length.</p>
+</li>
+<li>
+<p><strong class="success">Easy</strong> and <strong class="success">fast</strong> to access and lookup data.</p>
+</li>
+<li>
+<p><strong class="danger">Difficult</strong> to allocate space efficiently.</p>
+</li>
+<li>
+<p><strong class="danger">Fragmentation</strong>.</p>
+</li>
+</ul>
+<div class="alert warning-bg">
+<ul>
+<li>
+<p>Basically an <strong>array</strong>.</p>
+</li>
+<li>
+<p>Similar to <strong>base and bounds</strong>.</p>
+</li>
+<li>
+<p>Same <strong>allocation problems</strong> as <strong>Project 03</strong>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="flex-col">
+<p><img src="static/img/slides21-file-system-contiguous-allocation.svg"
+class="transparent responsive"></p>
+</div>
+</div>
+<h2 id="file-system-linked-allocation">File System: <span class="gold">Linked Allocation</span><a class="headerlink" href="#file-system-linked-allocation" title="Permanent link">&para;</a></h2>
+<div class="flex-row">
+<div class="flex-col">
+<p>Another way is to use a <strong class="primary">linked list</strong>.</p>
+<ul>
+<li>
+<p>Each block points to next block.</p>
+</li>
+<li>
+<p><strong class="success">Easy</strong> allocation.</p>
+</li>
+<li>
+<p><strong class="danger">Poor</strong> random access, ignores spatial locality.</p>
+</li>
+<li>
+<p>Can use <strong class="caution">file allocation table</strong> to store links.</p>
+</li>
+</ul>
+<div class="alert warning-bg">
+<ul>
+<li>
+<p><strong>FAT file system</strong> (<em>DOS/Windows</em>)</p>
+</li>
+<li>
+<p>Disk Defrag (<em>move and reorder</em>)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="flex-col">
+<p><img src="static/img/slides21-file-system-linked-allocation.svg" class="transparent responsive"></p>
+</div>
+</div>
+<h2 id="file-system-indexed-allocation">File System: <span class="gold">Indexed Allocation</span><a class="headerlink" href="#file-system-indexed-allocation" title="Permanent link">&para;</a></h2>
+<div class="flex-row">
+<div class="flex-col">
+<p>Another way is to use a <strong class="comment">pointers</strong> to fixed
+sized blocks.</p>
+<ul>
+<li>
+<p><strong class="success">Easy</strong> allocation.</p>
+</li>
+<li>
+<p><strong class="success">Good</strong> random access.</p>
+</li>
+<li>
+<p><strong class="danger">Overhead</strong> of pointers.</p>
+</li>
+<li>
+<p>Can have <strong class="caution">multiple levels</strong> of pointers.</p>
+</li>
+</ul>
+<div class="alert warning-bg">
+<ul>
+<li>
+<p><strong>Indirect block</strong> is a <strong>data block</strong> which contains <strong>pointers</strong> to other
+<strong>data blocks</strong>.</p>
+</li>
+<li>
+<p>Similar to <strong>multi-level page table</strong>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="flex-col">
+<p><img src="static/img/slides21-file-system-indexed-allocation.svg" class="transparent responsive"></p>
+</div>
+</div>
+<h2 id="simple-file-system-overview">Simple File System: <span class="gold">Overview</span><a class="headerlink" href="#simple-file-system-overview" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/project04-inode.svg" class="transparent responsive">
+
+</div>
+
+<div class="alert info-bg">
+<ul>
+<li>Limited <strong>metadata</strong>: <code>valid</code>, <code>size</code>, <code>5 direct blocks</code>, <code>1 indirect block</code>.</li>
+</ul>
+</div>
+<h2 id="simple-file-system-disk-blocks">Simple File System: <span class="gold">Disk Blocks</span><a class="headerlink" href="#simple-file-system-disk-blocks" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+</div>
+
+<ul>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong class="info">Superblock</strong>:</p>
+<ol>
+<li><code>Magic #</code></li>
+<li><code># of Blocks</code></li>
+<li><code># of Inode Blocks</code></li>
+<li><code># of Inodes</code></li>
+</ol>
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong class="caution">Inode Blocks</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="c1"># Need to reserve `10%` when **formatting**.</span>
+<span class="m">10</span><span class="w"> </span>Blocks<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">1</span><span class="w"> </span>Inode<span class="w"> </span>Block<span class="w"> </span>,<span class="w"> </span><span class="m">8</span><span class="w"> </span>Data<span class="w"> </span>Blocks
+<span class="w"> </span><span class="m">5</span><span class="w"> </span>Blocks<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">1</span><span class="w"> </span>Inode<span class="w"> </span>Block<span class="w"> </span>,<span class="w"> </span><span class="m">3</span><span class="w"> </span>Data<span class="w"> </span>Blocks
+<span class="m">12</span><span class="w"> </span>Blocks<span class="w"> </span>-&gt;<span class="w"> </span><span class="m">2</span><span class="w"> </span>Inode<span class="w"> </span>Blocks,<span class="w"> </span><span class="m">9</span><span class="w"> </span>Data<span class="w"> </span>Blocks
+</code></pre></div>
+
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p>Need a <strong class="success">free block array</strong> to track which
+<strong>blocks</strong> are <strong>free</strong>.</p>
+</li>
+</ul>
+<h2 id="simple-file-system-format-mount">Simple File System: <span class="gold">Format / Mount</span><a class="headerlink" href="#simple-file-system-format-mount" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+</div>
+
+<div class="alert info-bg centered">
+<p><strong>Format</strong> imposes <strong>data structure</strong> onto <strong>disk</strong>,<br>while <strong>mount</strong> loads
+the <strong>data structure</strong> from <strong>disk</strong> into <strong>memory</strong>.</p>
+</div>
+<h3 id="format">Format<a class="headerlink" href="#format" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>Write superblock</strong>: <code>magic number</code>, <code># of blocks</code>, <code># of inode blocks</code>, <code># of inodes</code>.</p>
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Clear inode</strong> and <strong>data blocks</strong> (<em>write block full of zeros</em>).</p>
+<ul>
+<li>
+<p>Everything but <strong>superblock</strong>.</p>
+</li>
+<li>
+<p><strong>Indirect block</strong> may re-use old <strong>data block</strong> with garbage...</p>
+<div class="codehilite"><pre><span></span><code><span class="c1">// Each block is a 4 KB union that can be viewed as:</span>
+<span class="c1">//  1. Super Block    (block.super)</span>
+<span class="c1">//  2. Inode Blocks   (block.inode)</span>
+<span class="c1">//  3. Indirect Block (block.pointers)</span>
+<span class="c1">//  4. Data Block     (block.data)</span>
+<span class="n">Block</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="n">disk_write</span><span class="p">(</span><span class="n">disk</span><span class="p">,</span><span class="w"> </span><span class="n">block_number</span><span class="p">,</span><span class="w"> </span><span class="n">zero</span><span class="p">.</span><span class="n">data</span><span class="p">);</span>
+</code></pre></div>
+
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="mount">Mount<a class="headerlink" href="#mount" title="Permanent link">&para;</a></h3>
+<ol>
+<li>
+<p><strong>Read</strong> and <strong>verify superblock</strong>.</p>
+</li>
+<li>
+<p>Construct the <strong class="success">free block
+array</strong> by <strong>walking the superblock and inodes</strong>.</p>
+</li>
+</ol>
+<h2 id="simple-file-system-debug">Simple File System: <span class="gold">Debug</span><a class="headerlink" href="#simple-file-system-debug" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+</div>
+
+<div class="codehilite"><pre><span></span><code><span class="k">for</span> <span class="n">each</span> <span class="n">InodeBlock</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">block</span><span class="o">.</span><span class="n">super</span><span class="o">.</span><span class="n">inodes</span><span class="p">]:</span>
+    <span class="n">read</span> <span class="n">InodeBlock</span> <span class="kn">from</span> <span class="nn">disk</span>           <span class="c1"># warning: use new variable</span>
+    <span class="k">for</span> <span class="n">each</span> <span class="n">Inode</span> <span class="ow">in</span> <span class="n">InodeBlock</span><span class="p">:</span>
+        <span class="n">check</span> <span class="k">if</span> <span class="n">Inode</span><span class="o">.</span><span class="n">number</span> <span class="ow">is</span> <span class="n">valid</span>  <span class="c1"># (0 == invalid)</span>
+        <span class="k">for</span> <span class="n">each</span> <span class="n">DirectPointer</span> <span class="ow">in</span> <span class="n">inode</span><span class="p">:</span>
+            <span class="n">check</span> <span class="k">if</span> <span class="n">DirectPointer</span> <span class="ow">is</span> <span class="n">valid</span>
+            <span class="o">...</span>
+
+        <span class="n">check</span> <span class="k">if</span> <span class="n">IndirectBlock</span> <span class="ow">is</span> <span class="n">valid</span>
+        <span class="n">read</span> <span class="n">IndirectBlock</span> <span class="kn">from</span> <span class="nn">disk</span>    <span class="c1"># warning: use new variable</span>
+        <span class="k">for</span> <span class="n">each</span> <span class="n">IndirectPointer</span> <span class="ow">in</span> <span class="n">IndirectBlock</span><span class="p">:</span>
+            <span class="n">check</span> <span class="k">if</span> <span class="n">IndirectPointer</span> <span class="ow">is</span> <span class="n">valid</span>
+            <span class="o">...</span>
+</code></pre></div>
+
+<h2 id="simple-file-system-create-file">Simple File System: <span class="gold">Create File</span><a class="headerlink" href="#simple-file-system-create-file" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+</div>
+
+<div class="alert warning-bg centered">
+<p>To <strong>create a file</strong>, do I need a <strong>data block</strong>?<br>No, only need <strong>inode</strong>.</p>
+</div>
+<ol>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Search Inode Table for free Inode</strong>.</p>
+<ul>
+<li>Read <strong>Inode Block</strong>.</li>
+<li>Scan <strong>Inode Block</strong> array for free/invalid <strong>Inode</strong>.</li>
+<li>Go to next <strong>Inode Block</strong> if not found.</li>
+</ul>
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Reserve found Inode in Inode Table</strong>.</p>
+<ul>
+<li>Set as <strong>valid</strong>.</li>
+<li>Set <strong>size</strong> to <code>0</code>.</li>
+<li>Clear all other attributes.</li>
+<li>Write <strong>Inode</strong> back to <strong>disk</strong>.</li>
+</ul>
+</li>
+</ol>
+<h2 id="simple-file-system-create-file_1">Simple File System: <span class="gold">Create File</span><a class="headerlink" href="#simple-file-system-create-file_1" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+</div>
+
+<p><strong>Loading Inode given Inode Number (iNumber)</strong>: <code>142</code></p>
+<ol>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Compute Inode Block</strong> and <strong>Offset</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">iBlock</span>  <span class="o">=</span> <span class="n">iNumber</span> <span class="o">/</span> <span class="n">INODES_PER_BLOCK</span> <span class="o">+</span> <span class="mi">1</span>  <span class="c1"># 0 + 1 = 1</span>
+<span class="n">iOffset</span> <span class="o">=</span> <span class="n">iNumber</span> <span class="o">%</span> <span class="n">INODES_PER_BLOCK</span>      <span class="c1"># 42</span>
+</code></pre></div>
+
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Read Inode Block</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">Block</span><span class="w"> </span><span class="n">inode_block</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="mi">0</span><span class="p">};</span>
+<span class="n">disk_read</span><span class="p">(</span><span class="n">disk</span><span class="p">,</span><span class="w"> </span><span class="n">iBlock</span><span class="p">,</span><span class="w"> </span><span class="n">inode_block</span><span class="p">.</span><span class="n">data</span><span class="p">);</span>
+</code></pre></div>
+
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Copy Inode</strong> at <strong>Offset</strong> to <strong>Pointer</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="o">*</span><span class="n">inode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">inode_block</span><span class="p">.</span><span class="n">inodes</span><span class="p">[</span><span class="n">iOffset</span><span class="p">];</span>
+</code></pre></div>
+
+</li>
+</ol>
+<h2 id="simple-file-system-read-file">Simple File System: <span class="gold">Read File</span><a class="headerlink" href="#simple-file-system-read-file" title="Permanent link">&para;</a></h2>
+<div class="centered">
+
+<img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+</div>
+
+<p><strong>Reading File given Inode number, buffer, offset, and length</strong>:</p>
+<ol>
+<li>
+<p><strong>Load Inode and check that is valid</strong>.</p>
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Compute logical data block and offset</strong>.</p>
+<div class="codehilite"><pre><span></span><code><span class="n">data_block</span>  <span class="o">=</span> <span class="n">offset</span> <span class="o">/</span> <span class="n">BLOCK_SIZE</span>
+<span class="n">data_offset</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">%</span> <span class="n">BLOCK_SIZE</span>
+</code></pre></div>
+
+</li>
+<li>
+<p><strong>Based on logical block, determine if direct or indirect</strong>.</p>
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Read block</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">disk_read</span><span class="p">(</span><span class="n">disk</span><span class="p">,</span><span class="w"> </span><span class="n">inode</span><span class="p">.</span><span class="n">direct</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="w"> </span><span class="n">block</span><span class="p">.</span><span class="n">data</span><span class="p">);</span>
+</code></pre></div>
+
+</li>
+<li>
+<div class="flex-col" markdown="1">
+<p><strong>Copy from block to buffer</strong>:</p>
+<div class="codehilite"><pre><span></span><code><span class="n">memcpy</span><span class="p">(</span><span class="n">block</span><span class="p">.</span><span class="n">data</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="o">?</span><span class="p">);</span><span class="w">  </span><span class="c1">// Consider offset and length</span>
+</code></pre></div>
+
+</li>
+<li>
+<p><strong>Repeat until we have read specified amount</strong>.</p>
+</li>
+</ol>
+<h2 id="file-system-work-sheet">File System: <span class="gold">Work Sheet</span><a class="headerlink" href="#file-system-work-sheet" title="Permanent link">&para;</a></h2>
+<p>Consider a <strong class="info">multi-indexed file system</strong> with a
+<code>32</code>-bit block address, <code>4KB</code> block size, and an inode structure with <code>4</code>
+direct pointers and <code>1</code> indirect pointer:</p>
+<blockquote>
+<p>What is the <strong>largest disk</strong> this <strong class="info">file system</strong> can use?</p>
+</blockquote>
+<div class="flex-row">
+<div class="flex-col">
+<div class="codehilite"><pre><span></span><code><span class="n">Largest</span> <span class="n">Disk</span> <span class="o">=</span> <span class="c1"># of Blocks * Block Size</span>
+            <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">32</span> <span class="o">*</span> <span class="mi">4</span> <span class="n">KB</span>
+            <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">32</span> <span class="o">*</span> <span class="mi">2</span><span class="o">^</span><span class="mi">12</span>
+            <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">44</span>
+            <span class="o">=</span> <span class="mi">16</span> <span class="n">TB</span>
+</code></pre></div>
+
+</div>
+<div class="flex-col-25">
+<p><img src="static/img/slides21-file-system-work-sheet-1.svg" class="transparent responsive"></p>
+</div>
+</div>
+<blockquote>
+<p>What is the <strong>largest file</strong> this <strong class="info">file system</strong> can store?</p>
+</blockquote>
+<div class="centered">
+
+<img src="static/img/slides21-file-system-work-sheet-2.svg" class="transparent responsive">
+
+</div>
+
+<div class="codehilite"><pre><span></span><code><span class="n">Largest</span> <span class="n">File</span>    <span class="o">=</span> <span class="n">Direct</span> <span class="n">Blocks</span> <span class="o">+</span> <span class="n">Indirect</span> <span class="n">Blocks</span>
+
+<span class="n">Direct</span> <span class="n">Blocks</span>   <span class="o">=</span> <span class="c1"># of Direct Blocks * Block Size</span>
+                <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="mi">4</span> <span class="n">KB</span>
+                <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">2</span> <span class="o">*</span> <span class="mi">2</span><span class="o">^</span><span class="mi">12</span>
+                <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">14</span>
+                <span class="o">=</span> <span class="mi">16</span> <span class="n">KB</span>
+
+<span class="n">Indirect</span> <span class="n">Blocks</span> <span class="o">=</span> <span class="c1"># of Indirect Blocks * # of Addresses per Block * Block Size</span>
+                <span class="o">=</span> <span class="mi">1</span> <span class="o">*</span> <span class="mi">4</span> <span class="n">KB</span> <span class="o">/</span> <span class="mi">4</span> <span class="n">Bytes</span> <span class="o">*</span> <span class="mi">4</span> <span class="n">KB</span>
+                <span class="o">=</span> <span class="mi">1</span> <span class="o">*</span> <span class="mi">2</span><span class="o">^</span><span class="mi">12</span> <span class="o">/</span> <span class="mi">2</span><span class="o">^</span><span class="mi">2</span> <span class="o">*</span> <span class="mi">2</span><span class="o">^</span><span class="mi">12</span>
+                <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">22</span>
+                <span class="o">=</span> <span class="mi">4</span> <span class="n">MB</span>
+
+<span class="n">Largest</span> <span class="n">File</span>    <span class="o">=</span> <span class="mi">4</span> <span class="n">MB</span> <span class="o">+</span> <span class="mi">16</span> <span class="n">KB</span>
+</code></pre></div>
+
+<div class="alert warning-bg">
+<ul>
+<li>To <strong>store more data</strong>: add more <strong>pointers</strong> (<em>indirect</em>, <em>doubly indirect</em>).</li>
+</ul>
+</div>
+<blockquote>
+<p>Assuming a disk of <code>128GB</code>, how big is the <strong class="danger">free block bitmap</strong>?</p>
+</blockquote>
+<div class="codehilite"><pre><span></span><code><span class="n">Free</span> <span class="n">Block</span> <span class="n">Bitmap</span> <span class="n">Size</span> <span class="o">=</span> <span class="n">Disk</span> <span class="n">Size</span> <span class="o">/</span> <span class="n">Block</span> <span class="n">Size</span> <span class="o">/</span> <span class="mi">8</span> <span class="n">bits</span>
+                      <span class="o">=</span> <span class="mi">128</span> <span class="n">GB</span> <span class="o">/</span> <span class="mi">4</span> <span class="n">KB</span> <span class="o">/</span> <span class="mi">8</span>
+                      <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">37</span> <span class="o">/</span> <span class="mi">2</span><span class="o">^</span><span class="mi">12</span> <span class="o">/</span> <span class="mi">2</span><span class="o">^</span><span class="mi">3</span>
+                      <span class="o">=</span> <span class="mi">2</span><span class="o">^</span><span class="mi">22</span>
+                      <span class="o">=</span> <span class="mi">4</span><span class="n">MB</span>
+</code></pre></div>
+
+<div class="alert success-bg">
+<ul>
+<li>
+<p>We need an <strong>entry (<em>bit</em>)</strong> in our <strong class="danger">free block
+bitmap</strong> for each block.</p>
+</li>
+<li>
+<p>When you <strong>format</strong> a disk, part of the disk is reserved for <strong>bitmaps</strong>
+and <strong>inode table</strong>.</p>
+</li>
+</ul>
+</div>
+<h2 id="file-system-caching-and-buffering">File System: <span class="gold">Caching and Buffering</span><a class="headerlink" href="#file-system-caching-and-buffering" title="Permanent link">&para;</a></h2>
+<p>Because accessing disk is <strong class="danger">slow</strong>, <strong
+class="caution">operating systems</strong> will <strong
+class="success">cache</strong> or <strong class="success">buffer</strong>
+operations in <strong class="info">main memory</strong>!</p>
+<ul>
+<li>
+<p>Older systems use a <strong class="warning">fixed-size cache</strong>, while
+  modern <strong class="caution">operating systems</strong> use a <strong
+  class="success">dynamic partitioning approach</strong>.</p>
+</li>
+<li>
+<p><strong class="warning">Write buffers</strong> can improve performance, but
+  they also open the door for <strong class="danger">lost data</strong>
+  (<strong class="special">durability</strong> vs <strong
+  class="success">performance</strong>).</p>
+</li>
+</ul>
+<div class="alert info-bg centered">
+<p><a href="https://www.linuxatemyram.com/">Linux Ate My RAM</a></p>
+</div>
+</main>
+<footer>
+Built using <a href="https://python.org">Python</a>
+and <a href="https://jinja.palletsprojects.com">Jinja</a>
+with colors from 
+<a href="https://onmessage.nd.edu/university-branding/colors/">Notre Dame</a>, 
+<a href="https://spreadsheet.dev/how-to-get-the-hexadecimal-codes-of-colors-in-google-sheets">Google Docs</a>, and 
+<a href="https://nordtheme.com">Nord Theme</a>,
+and icons from <a href="https://pictogrammers.com/library/mdi/">Material Design Icons</a>.</footer>
+</body>
+</html>
