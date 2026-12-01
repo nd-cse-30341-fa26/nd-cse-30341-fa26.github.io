@@ -1,0 +1,628 @@
+title:  "Notes 21: File Systems"
+body:   |
+
+  ## Logistics
+
+  - [Project 04](project04.html): Overview today
+
+  ## Review: <span class="gold">RAID</span>
+
+  - Disks are **slow**, **unreliable**,  and **limited in capacity**.
+
+  - So combine them into **arrays**!
+
+  <table class="bordered centered">
+  <thead>
+    <th></th>
+    <th class="success-bg">Performance</th>
+    <th class="info-bg"">Capacity</th>
+    <th class="special-bg">Reliability</th>
+  </thead>
+  <tbody>
+  <tr class="success-bg">
+    <td><b>RAID 0</b></td>
+    <td><b>+</b></td>
+    <td><b>+</b></td>
+    <td class="danger-bg"><b>-</b></td>
+  </tr>
+  <tr class="special-bg">
+    <td><b>RAID 1</b></td>
+    <td class="caution-bg"><b>~</b></td>
+    <td class="danger-bg"><b>-</b></td>
+    <td class="success-bg"><b>+</b></td>
+  </tr>
+  <tr class="info-bg">
+    <td><b>RAID 5</b></td>
+    <td class="caution-bg"><b>~</b></td>
+    <td class="caution-bg"><b>~</b></td>
+    <td class="caution-bg"><b>~</b></td>
+  </tr>
+  <tr class="caution-bg">
+    <td><b>RAID 10</b></td>
+    <td class="success-bg"><b>+</b></td>
+    <td class="danger-bg"><b>-</b></td>
+    <td class="success-bg"><b>+</b></td>
+  </tr>
+  </tbody>
+  </table>
+
+  ### RAID: <span class="gold">10</span> (<i class="muted">Mirroring + Striping</i>)
+
+  <div class="centered">
+
+  <img src="static/img/slides20-raid-10.svg" class="transparent responsive">
+
+  </div>
+
+  <table class="bordered">
+  <tbody>
+  <tr class="success-bg">
+  <td><b>Performance</b></td>
+  <td>+ I/O in parallel</td>
+  </tr>
+  <tr class="info-bg">
+  <td><b>Capacity</b></td>
+  <td>- <code>50%</code></td>
+  </tr>
+  <tr class="special-bg">
+  <td><b>Reliability</b></td>
+  <td>+ Can now <strong class="danger">lose</strong> <code>half</code> of disks and still operate</td>
+  </tr>
+  </tbody>
+  </table>
+
+  ### RAID: <span class="gold">Warnings</span>
+
+  While <strong class="warning">RAID</strong> is a great way to build <strong
+  class="success">faster</strong>, <strong class="info">bigger</strong>, and more
+  <strong class="special">reliable storage systems</strong>, it doesn't address
+  every problem:
+
+  - <strong class="warning">RAID</strong> recovery time is arduous.
+
+  - <strong class="warning">RAID</strong> doesn't handle <strong
+    class="danger">disk corruption</strong> (*or even detects it*).
+
+  - <strong class="warning">RAID</strong> is not a <strong class="success">backup
+    system</strong>.
+
+  ## Project 04: <span class="gold">Virtual Disk</span>
+
+  - Need to **format** a **disk** before we can use it (ie. put a **file
+  system** / **data structure** on device).
+
+  ```bash
+  # Create virtual disk
+  $ strace truncate -s 1G disk
+
+  # Note: open flags (O_CREAT|O_RDRW), mode (0600)
+  # Note: ftruncate fd, size
+
+  # Format virtual disk
+  $ mkfs.ext4 disk
+  ```
+
+  ## File System: <span class="gold">Overview</span>
+
+  We need to use <strong class="primary">data structures</strong> to organize the data on
+  <strong class="info">disk</strong>:
+
+  <div class="centered">
+
+  <img src="static/img/slides21-file-system-overview.svg">
+
+  </div>
+
+  - Divide <strong class="info">disk</strong> into fixed-sized <strong
+    class="warning">blocks</strong> (*usually `4KB`*).
+
+  - Use portion of <strong class="info">disk</strong> to store <strong
+    class="caution">metadata</strong>.
+
+  - Use another portion to store <strong class="success">allocation</strong>
+    <strong class="danger">structures</strong>.
+
+  - Use final portion to store <strong class="info">filesystem
+    information</strong>.
+
+  ## File System: <span class="gold">Organization</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-file-system-organization.svg" class="transparent responsive">
+
+  </div>
+
+  ### Project 04
+
+  <div class="centered">
+
+  <img src="static/img/project04-layout.svg" class="transparent responsive">
+
+  </div>
+
+  <div class="alert info-bg centered" markdown="1">
+
+  **SFS** does not store **allocation structures** on **disk**!
+
+  </div>
+
+  ## File System: <span class="gold">Inodes</span>
+
+  Every <strong class="info">file system object</strong> is represented by a
+  <strong class="primary">data structure</strong> called an <strong
+  class="success">inode</strong>.
+
+  <div class="centered">
+
+  <img src="static/img/slides21-file-system-inode.svg" class="transparent responsive">
+
+  </div>
+
+  <div class="alert warning-bg" markdown="1">
+
+  - Since **inode** is fixed size and has **pointers** to **data blocks**,
+  there is a **max file size**.
+
+  - **Read/write** from **direct pointers** first, and then **indirect pointers**.
+
+  </div>
+
+  ## File System: <span class="gold">Directories</span>
+
+  <strong class="info">Directories</strong> typically contain data in a certain
+  format to describe their directory entries (<strong
+  class="hljs-comment">dentries</strong>):
+
+  <table class="bordered">
+  <thead>
+      <th class="special-bg">inumber</th>
+      <th class="special-bg">reclen</th>
+      <th class="special-bg">strlen</th>
+      <th class="special-bg">name</th>
+  </thead>
+  <tbody>
+  <tr class="info-bg"><td>5</td><td>4</td><td>2</td><td>.</td></tr>
+  <tr class="caution-bg"><td>2</td><td>4</td><td>3</td><td>..</td></tr>
+  <tr class="info-bg"><td>12</td><td>4</td><td>4</td><td>foo</td></tr>
+  <tr class="caution-bg"><td>13</td><td>4</td><td>4</td><td>bar</td></tr>
+  <tr class="info-bg"><td>24</td><td>8</td><td>7</td><td>foobar</td></tr>
+  </tbody>
+  </table>
+
+  <div class="alert info-bg centered" markdown="1">
+
+  Can use more sophisticated **data structure** such as **hashed b-tree**
+  instead of **array**.
+
+  </div>
+
+  ## File System: <span class="gold">Contiguous Allocation</span>
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  One way to organize data region is by using <strong class="comment">contiguous
+  blocks</strong>:
+
+  - <strong class="warning">Extents</strong> describe start and length.
+
+  - <strong class="success">Easy</strong> and <strong class="success">fast</strong> to access and lookup data.
+
+  - <strong class="danger">Difficult</strong> to allocate space efficiently.
+
+  - <strong class="danger">Fragmentation</strong>.
+
+  <div class="alert warning-bg" markdown="1">
+
+  - Basically an **array**.
+
+  - Similar to **base and bounds**.
+
+  - Same **allocation problems** as **Project 03**.
+
+  </div>
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  <img src="static/img/slides21-file-system-contiguous-allocation.svg"
+  class="transparent responsive">
+
+  </div>
+
+  </div>
+
+  ## File System: <span class="gold">Linked Allocation</span>
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  Another way is to use a <strong class="primary">linked list</strong>.
+
+  - Each block points to next block.
+
+  - <strong class="success">Easy</strong> allocation.
+
+  - <strong class="danger">Poor</strong> random access, ignores spatial locality.
+
+  - Can use <strong class="caution">file allocation table</strong> to store links.
+
+  <div class="alert warning-bg" markdown="1">
+
+  - **FAT file system** (*DOS/Windows*)
+
+  - Disk Defrag (*move and reorder*)
+
+  </div>
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  <img src="static/img/slides21-file-system-linked-allocation.svg" class="transparent responsive">
+
+  </div>
+
+  </div>
+
+  ## File System: <span class="gold">Indexed Allocation</span>
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  Another way is to use a <strong class="comment">pointers</strong> to fixed
+  sized blocks.
+
+  - <strong class="success">Easy</strong> allocation.
+
+  - <strong class="success">Good</strong> random access.
+
+  - <strong class="danger">Overhead</strong> of pointers.
+
+  - Can have <strong class="caution">multiple levels</strong> of pointers.
+
+  <div class="alert warning-bg" markdown="1">
+
+  - **Indirect block** is a **data block** which contains **pointers** to other
+  **data blocks**.
+
+  - Similar to **multi-level page table**.
+
+  </div>
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  <img src="static/img/slides21-file-system-indexed-allocation.svg" class="transparent responsive">
+
+  </div>
+
+  </div>
+
+  ## Simple File System: <span class="gold">Overview</span>
+
+  <div class="centered">
+
+  <img src="static/img/project04-inode.svg" class="transparent responsive">
+
+  </div>
+
+  <div class="alert info-bg" markdown="1">
+
+  - Limited **metadata**: `valid`, `size`, `5 direct blocks`, `1 indirect block`.
+
+  </div>
+
+  ## Simple File System: <span class="gold">Disk Blocks</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  -   <div class="flex-col" markdown="1">
+
+      <strong class="info">Superblock</strong>:
+
+      1. `Magic #`
+      2. `# of Blocks`
+      3. `# of Inode Blocks`
+      4. `# of Inodes`
+
+  -   <div class="flex-col" markdown="1">
+
+      <strong class="caution">Inode Blocks</strong>:
+
+          :::bash
+          # Need to reserve `10%` when **formatting**.
+          10 Blocks -> 1 Inode Block , 8 Data Blocks
+           5 Blocks -> 1 Inode Block , 3 Data Blocks
+          12 Blocks -> 2 Inode Blocks, 9 Data Blocks
+
+  -   <div class="flex-col" markdown="1">
+
+      Need a <strong class="success">free block array</strong> to track which
+      **blocks** are **free**.
+
+  ## Simple File System: <span class="gold">Format / Mount</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  <div class="alert info-bg centered" markdown="1">
+
+  **Format** imposes **data structure** onto **disk**,<br>while **mount** loads
+  the **data structure** from **disk** into **memory**.
+
+  </div>
+
+  ### Format
+
+  1. **Write superblock**: `magic number`, `# of blocks`, `# of inode blocks`, `# of inodes`.
+
+  2.  <div class="flex-col" markdown="1">
+
+      **Clear inode** and **data blocks** (*write block full of zeros*).
+
+      - Everything but **superblock**.
+
+      - **Indirect block** may re-use old **data block** with garbage...
+
+              :::c
+              // Each block is a 4 KB union that can be viewed as:
+              //  1. Super Block    (block.super)
+              //  2. Inode Blocks   (block.inode)
+              //  3. Indirect Block (block.pointers)
+              //  4. Data Block     (block.data)
+              Block zero = {0};
+              disk_write(disk, block_number, zero.data);
+
+  ### Mount
+
+  1. **Read** and **verify superblock**.
+
+  2. Construct the <strong class="success">free block
+  array</strong> by **walking the superblock and inodes**.
+
+  ## Simple File System: <span class="gold">Debug</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  ```python
+  for each InodeBlock(1, block.super.inodes]:
+      read InodeBlock from disk           # warning: use new variable
+      for each Inode in InodeBlock:
+          check if Inode.number is valid  # (0 == invalid)
+          for each DirectPointer in inode:
+              check if DirectPointer is valid
+              ...
+
+          check if IndirectBlock is valid
+          read IndirectBlock from disk    # warning: use new variable
+          for each IndirectPointer in IndirectBlock:
+              check if IndirectPointer is valid
+              ...
+
+  ```
+
+  ## Simple File System: <span class="gold">Create File</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  <div class="alert warning-bg centered" markdown="1">
+
+  To **create a file**, do I need a **data block**?<br>No, only need **inode**.
+
+  </div>
+
+  1.  <div class="flex-col" markdown="1">
+
+      **Search Inode Table for free Inode**.
+
+      - Read **Inode Block**.
+      - Scan **Inode Block** array for free/invalid **Inode**.
+      - Go to next **Inode Block** if not found.
+
+  2.  <div class="flex-col" markdown="1">
+
+      **Reserve found Inode in Inode Table**.
+
+      - Set as **valid**.
+      - Set **size** to `0`.
+      - Clear all other attributes.
+      - Write **Inode** back to **disk**.
+
+  ## Simple File System: <span class="gold">Create File</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  **Loading Inode given Inode Number (iNumber)**: `142`
+
+  1.  <div class="flex-col" markdown="1">
+
+      **Compute Inode Block** and **Offset**:
+
+          :::python
+          iBlock  = iNumber / INODES_PER_BLOCK + 1  # 0 + 1 = 1
+          iOffset = iNumber % INODES_PER_BLOCK      # 42
+
+  2.  <div class="flex-col" markdown="1">
+
+      **Read Inode Block**:
+
+          :::c
+          Block inode_block = {0};
+          disk_read(disk, iBlock, inode_block.data);
+
+  3.  <div class="flex-col" markdown="1">
+
+      **Copy Inode** at **Offset** to **Pointer**:
+
+          :::c
+          *inode = inode_block.inodes[iOffset];
+
+  ## Simple File System: <span class="gold">Read File</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  **Reading File given Inode number, buffer, offset, and length**:
+
+  1. **Load Inode and check that is valid**.
+
+  2.  <div class="flex-col" markdown="1">
+
+      **Compute logical data block and offset**.
+
+          :::python
+          data_block  = offset / BLOCK_SIZE
+          data_offset = offset % BLOCK_SIZE
+
+  3. **Based on logical block, determine if direct or indirect**.
+
+  4.  <div class="flex-col" markdown="1">
+
+      **Read block**:
+
+          :::c
+          disk_read(disk, inode.direct[1], block.data);
+
+  5.  <div class="flex-col" markdown="1">
+
+      **Copy from block to buffer**:
+
+          :::c
+          memcpy(block.data + ?, data + ?, ?);  // Consider offset and length
+
+  6. **Repeat until we have read specified amount**.
+
+
+  ## File System: <span class="gold">Work Sheet</span>
+
+  Consider a <strong class="info">multi-indexed file system</strong> with a
+  `32`-bit block address, `4KB` block size, and an inode structure with `4`
+  direct pointers and `1` indirect pointer:
+
+  > What is the **largest disk** this <strong class="info">file system</strong> can use?
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  ```python
+  Largest Disk = # of Blocks * Block Size
+              = 2^32 * 4 KB
+              = 2^32 * 2^12
+              = 2^44
+              = 16 TB
+  ```
+
+  </div>
+
+  <div class="flex-col-25" markdown="1">
+
+  <img src="static/img/slides21-file-system-work-sheet-1.svg" class="transparent responsive">
+
+  </div>
+
+  </div>
+
+  > What is the **largest file** this <strong class="info">file system</strong> can store?
+
+  <div class="centered">
+
+  <img src="static/img/slides21-file-system-work-sheet-2.svg" class="transparent responsive">
+
+  </div>
+
+
+  ```python
+  Largest File    = Direct Blocks + Indirect Blocks
+
+  Direct Blocks   = # of Direct Blocks * Block Size
+                  = 4 * 4 KB
+                  = 2^2 * 2^12
+                  = 2^14
+                  = 16 KB
+
+  Indirect Blocks = # of Indirect Blocks * # of Addresses per Block * Block Size
+                  = 1 * 4 KB / 4 Bytes * 4 KB
+                  = 1 * 2^12 / 2^2 * 2^12
+                  = 2^22
+                  = 4 MB
+
+  Largest File    = 4 MB + 16 KB
+  ```
+
+  <div class="alert warning-bg" markdown="1">
+
+  - To **store more data**: add more **pointers** (*indirect*, *doubly indirect*).
+
+  </div>
+
+  > Assuming a disk of `128GB`, how big is the <strong class="danger">free block bitmap</strong>?
+
+  ```python
+  Free Block Bitmap Size = Disk Size / Block Size / 8 bits
+                        = 128 GB / 4 KB / 8
+                        = 2^37 / 2^12 / 2^3
+                        = 2^22
+                        = 4MB
+  ```
+
+  <div class="alert success-bg" markdown="1">
+
+  - We need an **entry (*bit*)** in our <strong class="danger">free block
+  bitmap</strong> for each block.
+
+  - When you **format** a disk, part of the disk is reserved for **bitmaps**
+  and **inode table**.
+
+  </div>
+
+  ## File System: <span class="gold">Caching and Buffering</span>
+
+  Because accessing disk is <strong class="danger">slow</strong>, <strong
+  class="caution">operating systems</strong> will <strong
+  class="success">cache</strong> or <strong class="success">buffer</strong>
+  operations in <strong class="info">main memory</strong>!
+
+  - Older systems use a <strong class="warning">fixed-size cache</strong>, while
+    modern <strong class="caution">operating systems</strong> use a <strong
+    class="success">dynamic partitioning approach</strong>.
+
+  - <strong class="warning">Write buffers</strong> can improve performance, but
+    they also open the door for <strong class="danger">lost data</strong>
+    (<strong class="special">durability</strong> vs <strong
+    class="success">performance</strong>).
+
+  <div class="alert info-bg centered" markdown="1">
+
+  [Linux Ate My RAM](https://www.linuxatemyram.com/)
+
+  </div>
