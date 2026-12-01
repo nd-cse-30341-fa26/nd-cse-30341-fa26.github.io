@@ -250,6 +250,8 @@
           - Reading 11
         items:
           - name:       Slides 21
+          - name:       Panopto
+            link:       https://notredame.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=820b9c82-69b5-4dde-8cfb-b513010fbcf2
 
       - date:           Thu 12/03
         topics:         FFS, LFS
