@@ -257,6 +257,8 @@
         topics:         FFS, LFS
         items:
           - name:       Slides 22
+          - name:       Panopto
+            link:       https://notredame.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=943d0eed-b830-40ee-9214-b51501110634
 
 - name:     Consistency, Integrity
   days:
