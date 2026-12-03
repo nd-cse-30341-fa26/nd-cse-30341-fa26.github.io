@@ -7,21 +7,218 @@ body:   |
 
   - [Interview 04](interview04.html)
 
-  ## Review: <span class="gold">File System</span>
+  ## Simple File System: <span class="gold">Layout</span>
 
-  ### Performance
+  > What is a **file system**?
 
-  - Because **I/O devicess** are **slow** -> **cache** in **RAM**!
+  <div class="centered">
 
-  - **Illusion**: **I/O device** is an **array of blocks**.
+  <img src="static/img/project04-layout.svg" class="transparent responsive">
 
-  ### Structures
+  </div>
 
-  - **Superblock**
-  - **Allocation structures** (<i class="muted">bitmaps</i>)
-  - **Inode blocks**
-  - **Data blocks**
-  - **Inodes**: `valid`, `size`, `direct`, `indirect`
+  ## Simple File System: <span class="gold">Inode</span>
+
+  > What is a **file**?
+
+  <div class="centered">
+
+  <img src="static/img/project04-inode.svg" class="transparent responsive">
+
+  </div>
+
+  ## File System: <span class="gold">Work Sheet</span>
+
+  Consider a <strong class="info">multi-indexed file system</strong> with a
+  `32`-bit block address, `4KB` block size, and an inode structure with `4`
+  direct pointers and `1` indirect pointer:
+
+  > What is the **largest disk** this <strong class="info">file system</strong> can use?
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  ```python
+  Largest Disk = # of Blocks * Block Size
+              = 2^32 * 4 KB
+              = 2^32 * 2^12
+              = 2^44
+              = 16 TB
+  ```
+
+  </div>
+
+  <div class="flex-col-25" markdown="1">
+
+  <img src="static/img/slides21-file-system-work-sheet-1.svg" class="transparent responsive">
+
+  </div>
+
+  </div>
+
+  > What is the **largest file** this <strong class="info">file system</strong> can store?
+
+  <div class="centered">
+
+  <img src="static/img/slides21-file-system-work-sheet-2.svg" class="transparent responsive">
+
+  </div>
+
+
+  ```python
+  Largest File    = Direct Blocks + Indirect Blocks
+
+  Direct Blocks   = # of Direct Blocks * Block Size
+                  = 4 * 4 KB
+                  = 2^2 * 2^12
+                  = 2^14
+                  = 16 KB
+
+  Indirect Blocks = # of Indirect Blocks * # of Addresses per Block * Block Size
+                  = 1 * 4 KB / 4 Bytes * 4 KB
+                  = 1 * 2^12 / 2^2 * 2^12
+                  = 2^22
+                  = 4 MB
+
+  Largest File    = 4 MB + 16 KB
+  ```
+
+  <div class="alert warning-bg" markdown="1">
+
+  - **Simple File System**: As we `fs_write`, we first use up `direct` and then `indirect`.
+
+  - To **store more data**: add more **pointers** (*indirect*, *doubly indirect*).
+
+  </div>
+
+  > Assuming a disk of `128GB`, how big is the <strong class="danger">free block bitmap</strong>?
+
+  ```python
+  Free Block Bitmap Size = Disk Size / Block Size / 8 bits
+                        = 128 GB / 4 KB / 8
+                        = 2^37 / 2^12 / 2^3
+                        = 2^22
+                        = 4MB
+  ```
+
+  <div class="alert success-bg" markdown="1">
+
+  - We need an **entry (*bit*)** in our <strong class="danger">free block
+  bitmap</strong> for each block.
+
+  - When you **format** a disk, part of the disk is reserved for **bitmaps**
+  and **inode table**.
+
+  </div>
+
+  ## Simple File System: <span class="gold">Create File</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  <div class="alert warning-bg centered" markdown="1">
+
+  To **create a file**, do I need a **data block**?<br>No, only need **inode**.
+
+  </div>
+
+  1.  <div class="flex-col" markdown="1">
+
+      **Search Inode Table for free Inode**.
+
+      - Read **Inode Block**.
+      - Scan **Inode Block** array for free/invalid **Inode**.
+      - Go to next **Inode Block** if not found.
+
+  2.  <div class="flex-col" markdown="1">
+
+      **Reserve found Inode in Inode Table**.
+
+      - Set as **valid**.
+      - Set **size** to `0`.
+      - Clear all other attributes.
+      - Write **Inode** back to **disk**.
+
+  ## Simple File System: <span class="gold">Load Inode</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  **Loading Inode given Inode Number (iNumber)**: `142`
+
+  1.  <div class="flex-col" markdown="1">
+
+      **Compute Inode Block** and **Offset**:
+
+          :::python
+          iBlock  = iNumber / INODES_PER_BLOCK + 1  # 0 + 1 = 1
+          iOffset = iNumber % INODES_PER_BLOCK      # 42
+
+  2.  <div class="flex-col" markdown="1">
+
+      **Read Inode Block**:
+
+          :::c
+          Block inode_block = {0};
+          disk_read(disk, iBlock, inode_block.data);
+
+  3.  <div class="flex-col" markdown="1">
+
+      **Copy Inode** at **Offset** to **Pointer**:
+
+          :::c
+          *inode = inode_block.inodes[iOffset];
+
+  ## Simple File System: <span class="gold">Read File</span>
+
+  <div class="centered">
+
+  <img src="static/img/slides21-simple-file-system.svg" class="transparent responsive">
+
+  </div>
+
+  **Reading File given Inode number, buffer, offset, and length**:
+
+  1. **Load Inode and check that is valid**.
+
+  2.  <div class="flex-col" markdown="1">
+
+      **Compute logical data block and offset**.
+
+          :::python
+          data_block  = offset / BLOCK_SIZE
+          data_offset = offset % BLOCK_SIZE
+
+  3. **Based on logical block, determine if direct or indirect**.
+
+  4.  <div class="flex-col" markdown="1">
+
+      **Read block**:
+
+          :::c
+          disk_read(disk, inode.direct[1], block.data);
+
+  5.  <div class="flex-col" markdown="1">
+
+      **Copy from block to buffer**:
+
+          :::c
+          memcpy(block.data + ?, data + ?, ?);  // Consider offset and length
+
+  6. **Repeat until we have read specified length**.
+
+  <div class="alert danger-bg centered" markdown="1">
+
+  `fs_write` will be similar... except we will need to **allocate** a block if one doesn't exist.
+
+  </div>
 
   ## FFS: <span class="gold">Overview</span>
 
