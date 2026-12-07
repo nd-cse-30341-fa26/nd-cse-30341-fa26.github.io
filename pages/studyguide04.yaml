@@ -1,0 +1,355 @@
+title:  "Exam 04: Study Guide"
+body:   |
+
+  ## Virtualization: Big Picture (*6 Points*)
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  ### Key Conceptual Questions
+
+  1. What are the three main **themes** in **operating systems**?
+
+  2. What are **examples** of **virtualization**?
+
+  3. What are the **challenges** of **concurrency**?
+
+  4. What does **persistence** provide?
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  ### Examples
+
+  1. What **OS theme** is demonstrated in each of the four **projects** this
+  semester?
+
+  2. What is the relationship between the **computer hardware** and the
+  **operating system**?
+
+  </div>
+
+  </div>
+
+  ## Virtualization: Memory (*7 Points*)
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  ### Key Conceptual Questions
+
+  1. What is an **address space**?
+
+  2. What **hardware** is necessary for **address translation**?
+
+  3. What is the difference between **base and bounds**, **segmentation**, and
+  **paging**?
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  ### Examples
+
+  1. **Exam 03**
+
+  2. **Project 03**
+
+  </div>
+
+  </div>
+
+  ## Concurrency: Big Picture (*8 Points*)
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  ### Key Conceptual Questions
+
+  1. What is **concurrency**? **parallelism**?
+
+  2. How do **processes**, **threads**, and **event-based I/O** support
+  **concurrency**? **parallelism**?
+
+  3. What is the difference between a **lock**, **condition variable**, and
+  **semaphore**?
+
+  4. What are some **common concurrency bugs** and their possible
+  **solutions**?
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  ### Examples
+
+  1. **Exam 02**
+
+  </div>
+
+  </div>
+
+  ## Concurrency: Synchronization (*9 Points*)
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  ### Key Conceptual Questions
+
+  1. How do we use **locks** and **condition variables** to solve **concurrency
+  problems**?
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  ### Examples
+
+  Model a given scenario using **threads**, **locks**, and **condition
+  variables**. Identify which **concurrency pattern** is demonstrated by this
+  implementation.
+
+  1. **Exam 02**
+  2. **Project 02**
+
+  </div>
+
+  </div>
+
+  ## Persistence: Definitions (*10 Points*)
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  - Swapping
+  - Memory Hierarchy
+  - Swap Space
+  - Page Fault
+  - Eviction
+  - LRU
+  - Clock
+  - Thrashing
+  - Copy-on-Write
+  - PIO
+  - Interrupt
+  - DMA
+  - Track
+  - Disk Head
+  - Disk Arm
+  - Rotational Delay
+  - Seek Time
+  - Settling Time
+  - SSD
+  - Garbage
+  - Wear Leveling
+  - RAID
+  - Striping
+  - Mirroring
+  - Parity
+  - Fail-Stop
+  - Disk Corruption
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  - Superblock
+  - Inode Table
+  - Inode Bitmap
+  - Data Bitmap
+  - Data Block
+  - Inode
+  - Dentry
+  - Extents
+  - File Allocation Table
+  - Direct Pointer
+  - Indirect Pointer
+  - Buffer Cache
+  - FFS
+  - LFS
+  - Block Groups
+  - Inode Map
+  - Checkpoint Region
+  - Crash Consistency
+  - Data Integrity
+  - Checksum
+  - Atomicity
+  - Free Blocks
+  - Bad Blocks
+  - FSCK
+  - Data Journaling
+  - Metadata Journaling
+
+  </div>
+
+  </div>
+
+  ### Examples:
+
+  For each **description**, **identify** the appropriate corresponding **term**.
+
+  <table class="bordered" markdown="1">
+  <thead>
+    <th class="info-bg">Description</th>
+    <th class="caution-bg">Term</th>
+  </thead>
+  <tbody markdown="1">
+  <tr markdown="1">
+    <td class="info-bg" markdown="1">
+
+    This **technique** is used to supplement **physical memory (RAM)** with
+    **storage** on **disk (hard drive)**.
+
+    </td>
+    <td class="caution-bg" width="50%"></td>
+  </tr>
+  <tr markdown="1">
+    <td class="info-bg" markdown="1">
+
+    This is considered the **optimal page replacement policy**.
+
+    </td>
+    <td class="caution-bg" width="50%"></td>
+  </tr>
+  <tr markdown="1">
+    <td class="info-bg" markdown="1">
+
+    In **Project 04**, this **file system operation** initialized the given
+    disk by writing the **superblock** and clearing the **blocks**.
+
+    </td>
+    <td class="caution-bg" width="50%"></td>
+  </tr>
+  </tbody>
+  </table>
+
+  ## Persistence: Structures (*9 Points*)
+
+  Give some code, **identify** what **file system structures** are accessed by
+  those program instructions.
+
+  ### Example
+
+  Explain with visuals (ie. diagrams, graphics, code, etc.) what happens when a
+  user does the following in the context of a typical Unix file system:
+
+      :::c
+      int fd = open("path.txt", O_RDONLY);
+      char buffer[BUFSIZ];
+
+      while (read(fd, buffer, BUFSIZ) > 0) {
+          ...
+      }
+
+      close(fd);
+
+  Be sure to describe what happens at the disk level and file system level and
+  what structures are utilized by the operating system kernel.
+
+  <div class="alert warning-bg" markdown="1">
+
+  Be sure to discuss **data structures**: Superblock, bitmaps, inodes, data blocks.
+
+  </div>
+
+  ## Persistence: Consistency and Integrity (*4 Points*)
+
+  <div class="flex-row" markdown="1">
+
+  <div class="flex-col" markdown="1">
+
+  ### Key Conceptual Questions
+
+  1. What is the problem of **crash consistency** and how do **file systems**
+  handle it?
+
+  2. What is the problem of **data integrity** and how do **file systems**
+  handle it?
+
+  </div>
+
+  <div class="flex-col" markdown="1">
+
+  ### Examples
+
+  Which of the following statements are **true**?
+
+  - **FSCK** can resolve **space leaks** by scanning the **data blocks** for missing
+  **data bitmap references**.
+
+  - **Journaling** is used to store **checksums** of files to ensure **data
+  integrity**.
+
+  - **Checksums** are used to ensure the **file system** is **consistent**.
+
+  </div>
+
+  </div>
+
+  ## Persistence: Multi-Index File System (*7 Points*)
+
+  ### Examples
+
+  Consider a **multi-indexed unix file system** with a `32`-bit block address,
+  `4KB` **block size**, and an **inode** structure with `5` **direct
+  pointers**, one **indirect pointer**, and one **doubly-indirect pointer**.
+
+  1. What is the **largest disk** this **file system** can use?
+
+  2. Approximately, what is the **largest file** this **file system** can
+  store?
+
+  3. Starting with an **empty file** (ie. **inode** with size `0`), how many
+  **disk blocks** must be **allocated** to store `24KB`?
+
+  Suppose you bought four `8TB` disks for Christmas and combined them into one
+  of the following **RAID** levels.  How much **storage capacity** would that
+  **RAID** have?
+
+  <table class="bordered">
+  <thead>
+    <th class="special-bg">RAID Level</th>
+    <th class="special-bg">Capacity</th>
+  </thead>
+  <tbody>
+  <tr class="danger-bg centered"><td><b>RAID 0</b></td><td width="50%"></td></tr>
+  <tr class="warning-bg centered"><td><b>RAID 1</b></td><td width="50%"></td></tr>
+  <tr class="caution-bg centered"><td><b>RAID 5</b></td><td width="50%"></td></tr>
+  <tr class="success-bg centered"><td><b>RAID 10</b></td><td width="50%"></td></tr>
+  </tbody>
+  </table>
+
+  ## Persistence: Project 04 (*7 Points*)
+
+  ### Example
+
+  Given the following output from the `debug` command in `sfssh` from **Project 04**:
+
+  ```
+  SuperBlock:
+      magic number is valid
+      20 blocks
+      2 inode blocks
+      256 inodes
+  Inode 2:
+      size: 27160 bytes
+      direct blocks: 4 5 6 7 8
+      indirect block: 9
+      indirect data blocks: 13 14
+  Inode 3:
+      size: 9546 bytes
+      direct blocks: 10 11 12
+  ```
+
+  Suppose you wrote a  program that did the following:
+
+      :::c
+      fs_read(fs, 2, buffer, 2*BLOCK_SIZE, BLOCK_SIZE/2);
+
+  **Enumerate** all **disk blocks** that would be **read** during this **function call**.
