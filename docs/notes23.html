@@ -225,6 +225,9 @@ system</strong> (<em>usually runs at startup or before a device is mounted</em>)
 </ol>
 </div>
 </div>
+<div class="alert info-bg">
+<p><code>fsck</code> could move orphaned <strong>data blocks</strong> to <code>/lost+found</code>.</p>
+</div>
 <h2 id="crash-consistency-journaling">Crash Consistency: <span class="gold">Journaling</span><a class="headerlink" href="#crash-consistency-journaling" title="Permanent link">&para;</a></h2>
 <div class="codehilite"><pre><span></span><code><span class="o">+</span> <span class="err">$</span><span class="mi">100</span>      <span class="c1"># Makes money from campus job</span>
 <span class="o">-</span> <span class="err">$</span><span class="mi">200</span>      <span class="c1"># Buys something</span>
@@ -314,6 +317,12 @@ perform <strong class="danger">double the amount of writes</strong>.  Instead, w
 <li><strong class="danger">Checkpoint metadata</strong>: Write metadata to final location.</li>
 <li><strong class="info">Free</strong>: Mark transaction free.</li>
 </ol>
+<div class="">
+
+**Discussion**: **journal** is also stored on **disk**... `dumpe2fs /dev/nvmen1p1`.
+
+</div>
+
 <h2 id="data-integrity-problem">Data Integrity: <span class="gold">Problem</span><a class="headerlink" href="#data-integrity-problem" title="Permanent link">&para;</a></h2>
 <p>While <strong class="special">fsck</strong> and <strong
 class="caution">journaling</strong> help keep the <strong class="primary">file
@@ -387,6 +396,10 @@ class="info">copy</strong>.</p>
 <h2 id="data-integrity-scrubbing">Data Integrity: <span class="gold">Scrubbing</span><a class="headerlink" href="#data-integrity-scrubbing" title="Permanent link">&para;</a></h2>
 <p>Once we have these <strong class="caution">checksums</strong>, we need to use
 them to detect <strong class="danger">corruption</strong>:</p>
+<blockquote>
+<p>If you wanted to add <strong>data integrity</strong> to <strong>Project 04</strong>, which functions
+would you need to modify? <code>fs_read</code>, <code>fs_write</code>.</p>
+</blockquote>
 <ol>
 <li>
 <p>We can check the <strong class="caution">checksum</strong> every time we
