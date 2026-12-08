@@ -268,6 +268,8 @@
           - Project 04
         items:
           - name:       Slides 23
+          - name:       Panopto
+            link:       https://notredame.hosted.panopto.com/Panopto/Pages/Viewer.aspx?id=16275e85-ef15-4e5c-8dfa-b51a0107810c
 
       - date:           Thu 12/10
         topics:         <i>Reading Day</i>
