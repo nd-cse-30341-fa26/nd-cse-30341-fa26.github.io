@@ -194,6 +194,12 @@ body:   |
 
   </div>
 
+  <div class="alert info-bg" markdown="1">
+
+  `fsck` could move orphaned **data blocks** to `/lost+found`.
+
+  </div>
+
   ## Crash Consistency: <span class="gold">Journaling</span>
 
   ```python
@@ -299,6 +305,12 @@ body:   |
   4. <strong class="danger">Checkpoint metadata</strong>: Write metadata to final location.
   5. <strong class="info">Free</strong>: Mark transaction free.
 
+  <div class="">
+
+  **Discussion**: **journal** is also stored on **disk**... `dumpe2fs /dev/nvmen1p1`.
+
+  </div>
+
   ## Data Integrity: <span class="gold">Problem</span>
 
   While <strong class="special">fsck</strong> and <strong
@@ -385,6 +397,9 @@ body:   |
 
   Once we have these <strong class="caution">checksums</strong>, we need to use
   them to detect <strong class="danger">corruption</strong>:
+
+  > If you wanted to add **data integrity** to **Project 04**, which functions
+  would you need to modify? `fs_read`, `fs_write`.
 
   1. We can check the <strong class="caution">checksum</strong> every time we
     read a block.
