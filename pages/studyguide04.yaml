@@ -104,18 +104,22 @@ body:   |
   1. How do we use **locks** and **condition variables** to solve **concurrency
   problems**?
 
+  2. How do we use **semaphores** to solve **concurrency problems**?
+
   </div>
 
   <div class="flex-col" markdown="1">
 
   ### Examples
 
-  Model a given scenario using **threads**, **locks**, and **condition
-  variables**. Identify which **concurrency pattern** is demonstrated by this
-  implementation.
+  Model a given scenario using **threads** and either (*1*) **locks** and
+  **condition variables** OR (*2*) **semaphores**. Identify which **concurrency
+  pattern** is demonstrated by this implementation.
 
   1. **Exam 02**
-  2. **Project 02**
+  2. **Reading 05**
+  3. **Reading 06**
+  4. **Project 02**
 
   </div>
 
